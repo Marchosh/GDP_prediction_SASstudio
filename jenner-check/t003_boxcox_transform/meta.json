@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_boxcox_transform",
+  "source_file": "GDPsas.sas",
+  "source_blob_sha": "c6138dda3da1a1d65efe61b18e05e8a00ddef177",
+  "source_commit": "d846daf398c16a014fee6b3311c2b2b0b2e55771",
+  "notes": "PROC TRANSREG BoxCox and the gdp**0.25 transformed PROC REG from GDPsas.sas; gdp.csv replaced by 60 inline stand-in rows."
+}

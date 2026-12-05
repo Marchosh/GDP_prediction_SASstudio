@@ -1,0 +1,85 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* gdp.csv is not in the repo; these rows stand in for it (same columns as the
+4             PROC IMPORT in GDPsas.sas) so the analysis below runs as written. */
+5          data gdp;
+6          	infile datalines dsd truncover;
+7          	input GDP Population Area Density Coastline Net_migration Infant_mortality Phones Climate Birthrate Deathrate Agriculture Industry Service Literacy Arable Crops Other;
+8          datalines;
+69         ;
+70         run;
+NOTE: DATA WORK.GDP
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set WORK.GDP has 60 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+71
+72         /*backward boxcox Method lambda = 0.25*/
+73         proc transreg data=gdp test;
+74         	model BoxCox(GDP)= identity(Net_migration Infant_mortality Phones Deathrate Literacy Other);
+75         run;
+NOTE: PROC TRANSREG data=WORK.GDP
+
+NOTE: ODS plot written: ./ods_output/transreg_boxcox.svg
+NOTE: PROC TRANSREG completed.
+76
+77         	data gdpmodel_1_2;
+78         	set gdp;
+79         	gdp3 = gdp**0.25;
+80         	run;
+NOTE: DATA WORK.GDPMODEL_1_2
+
+
+NOTE: There were 60 observations read from the data set WORK.GDP.
+NOTE: The data set WORK.GDPMODEL_1_2 has 60 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+81
+82         	/*after transform lmabda=0.25*/
+83         	proc reg data=gdpmodel_1_2;
+84         		model gdp3=Net_migration Infant_mortality Phones Deathrate Literacy Other/influence;
+85         	run;
+86
+87         /*CP model box cox method*/
+88         proc transreg data=gdp test;
+NOTE: PROC REG data=WORK.GDPMODEL_1_2
+
+NOTE: PROC REG: processed 1 job(s) in batch
+89         	model BoxCox(GDP)= identity(Net_migration Infant_mortality Phones Deathrate Literacy Other industry);
+90         run;
+NOTE: PROC TRANSREG data=WORK.GDP
+
+NOTE: ODS plot written: ./ods_output/transreg_boxcox1.svg
+NOTE: PROC TRANSREG completed.
+91
+92         	data gdpmodel_2_2;
+93         	set gdp;
+94         	gdp3 = gdp**0.25;
+95         	run;
+NOTE: DATA WORK.GDPMODEL_2_2
+
+
+NOTE: There were 60 observations read from the data set WORK.GDP.
+NOTE: The data set WORK.GDPMODEL_2_2 has 60 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+96
+97         	/*after transform lmabda=0.25*/
+98         	proc reg data=gdpmodel_2_2;
+99         		model gdp3=Net_migration Infant_mortality Phones Deathrate Literacy Other industry/influence;
+100        	run;
+101
+NOTE: PROC REG data=WORK.GDPMODEL_2_2
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg

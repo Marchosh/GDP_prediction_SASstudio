@@ -1,0 +1,59 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* gdp.csv is not in the repo; these rows stand in for it (same columns as the
+4             PROC IMPORT in GDPsas.sas) so the analysis below runs as written. */
+5          data gdp;
+6          	infile datalines dsd truncover;
+7          	input GDP Population Area Density Coastline Net_migration Infant_mortality Phones Climate Birthrate Deathrate Agriculture Industry Service Literacy Arable Crops Other;
+8          datalines;
+69         ;
+70         run;
+NOTE: DATA WORK.GDP
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set WORK.GDP has 60 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+71
+72         /*data correlation*/
+73         PROC CORR DATA=gdp plots=matrix(histogram);
+74             VAR GDP Population Area Density Coastline Net_migration Infant_mortality Phones Climate Birthrate Deathrate Agriculture Industry Service Literacy Arable Crops Other;
+75         RUN;
+NOTE: PROC CORR data=WORK.GDP
+
+NOTE: ODS plot written: ./ods_output/corr_matrixplot.svg
+76
+77         /*full model*/
+78         /*backward model selection*/
+79         proc reg data=gdp;
+80         	model GDP=Population Area Density Coastline Net_migration Infant_mortality Phones Climate Birthrate Deathrate Agriculture Industry Service Literacy Arable Crops Other/vif selection=backward;
+81         run;
+82
+83         /*CP model selection*/
+84         proc reg data=gdp;
+NOTE: PROC REG data=WORK.GDP
+
+NOTE: PROC REG: processed 1 job(s) in batch
+85         	model GDP=Population Area Density Coastline Net_migration Infant_mortality Phones Climate Birthrate Deathrate Agriculture Industry Service Literacy Arable Crops Other/vif selection=CP;
+86         run;
+87
+88         /*stepwise model selection*/
+89         proc reg data=gdp;
+NOTE: PROC REG data=WORK.GDP
+
+NOTE: PROC REG: processed 1 job(s) in batch
+90         	model GDP=Population Area Density Coastline Net_migration Infant_mortality Phones Climate Birthrate Deathrate Agriculture Industry Service Literacy Arable Crops Other/vif selection=stepwise;
+91         run;
+92
+NOTE: PROC REG data=WORK.GDP
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics2.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
